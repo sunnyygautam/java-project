@@ -127,3 +127,83 @@ public class LogAnalyzer {
 Take a good look at the structure—especially how `Integer.parseInt()` is used inside the filter.
 
 Do you feel comfortable with how this stream pipeline flows, or would you like to move on to a quick SQL query example since that's the next "Must Have" skill on the job description?
+
+## To run and test this Java code inside your WSL (Windows Subsystem for Linux) environment using VS Code, you only need to create **two files** in your project folder.
+
+Here is exactly what to create and how to set them up.
+
+---
+
+### 1. `LogAnalyzer.java`
+
+This file contains the logic we just wrote. Create this file and paste the following code into it:
+
+```java
+import java.util.*;
+import java.util.stream.*;
+
+public class LogAnalyzer {
+    public static List<String> getSlowErrors(List<String> logs) {
+        return logs.stream()
+            .map(log -> log.split("\\s*\\|\\s*")) 
+            .filter(parts -> parts.length >= 4) // Safety check for bad log lines
+            .filter(parts -> parts[2].equals("ERROR")) 
+            .filter(parts -> Integer.parseInt(parts[3]) > 300) 
+            .map(parts -> parts[1]) 
+            .collect(Collectors.toList());
+    }
+}
+
+```
+
+### 2. `Main.java`
+
+You need a execution point to feed data into your method and print the result. Create this second file in the same directory:
+
+```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // Sample test data matching our scenario
+        List<String> rawLogs = Arrays.asList(
+            "10:00:01 | TXN101 | SUCCESS | 150",
+            "10:00:02 | TXN102 | ERROR | 450",
+            "10:00:03 | TXN103 | SUCCESS | 600",
+            "10:00:04 | TXN104 | ERROR | 200",
+            "10:00:05 | TXN105 | SUCCESS | 800"
+        );
+
+        // Call the method from LogAnalyzer
+        List<String> result = LogAnalyzer.getSlowErrors(rawLogs);
+
+        // Print the output to the console
+        System.out.println("Matching Transaction IDs: " + result);
+    }
+}
+
+```
+
+---
+
+### How to Run it in WSL Terminal
+
+Open the built-in terminal in VS Code (`Ctrl + ~`) and execute these commands:
+
+1. **Compile both files together:**
+```bash
+javac LogAnalyzer.java Main.java
+
+```
+
+
+2. **Run the program:**
+```bash
+java Main
+
+```
+
+
+
+You should instantly see the output printed in your terminal:
+`Matching Transaction IDs: [TXN102]`
